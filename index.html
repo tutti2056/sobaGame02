@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>そば検定クイズ</title>
+<meta name="claude:search" content="A four-choice quiz app about Japanese soba buckwheat noodles, organised into ten genres such as history, the buckwheat plant, flour, noodle making, nutrition, menus, regional soba, customs, words and literature, and soba around the world. Players pick a genre and answer ten questions, see an explanation and source after each answer, and track their best scores. Warm persimmon, soy-brown and orange tones on a soft warm white, like a cosy soba shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7ee,#1e140e);--ink:light-dark(#3a2417,#f6e9dc);--sub:light-dark(#8a6a52,#c9ab92);--ai:light-dark(#9c3f1d,#b5532b);--ai2:light-dark(#fbe7d3,#3a2416);--shu:light-dark(#e2761c,#ff9a45);--ok:light-dark(#4f7a24,#a8d66d);--okbg:light-dark(#eef4dc,#26301a);--ng:light-dark(#c2362b,#ff8c7c);--ngbg:light-dark(#fde6df,#3d1c16);--line:light-dark(#f0d9bf,#4a3324);--card:light-dark(#fffdf9,#2a1c13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(160deg,var(--ai),light-dark(#c2581f,#8e3f1c));color:#fff8ef;padding:22px 0 0;position:relative;border-bottom:6px solid var(--shu)}
+header .wrap{display:flex;align-items:flex-end;gap:14px}
+.noren{display:flex;gap:4px;flex:none}
+.noren span{width:34px;height:52px;background:#fff4e6;color:var(--ai);box-shadow:0 3px 0 #0002;display:grid;place-items:center;font-weight:900;font-size:20px;border-radius:0 0 6px 6px}
+header h1{margin:0;font-size:clamp(30px,7vw,44px);line-height:1.05;font-weight:900}
+header p{margin:4px 0 0;font-size:14px;opacity:.85}
+.hd-txt{padding-bottom:18px}
+.home-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
+.home-top h2{margin:0;font-size:20px}
+.home-top small{color:var(--sub);font-size:13px}
+</style>
+<header><div class="wrap">
+  <div class="noren" aria-hidden="true"><span>そ</span><span>ば</span></div>
+  <div class="hd-txt"><h1>そば検定クイズ</h1><p>1ステージ10問・4択。待ち時間にどうぞ</p></div>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+.g.mix{grid-column:1/-1}
+.g{display:flex;flex-direction:column;gap:2px;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 12px 10px;box-shadow:0 3px 0 var(--line);min-height:44px;transition:border-color .15s,transform .1s}
+.g:hover{border-color:var(--shu)}
+.g:active{transform:scale(.98)}
+.g b{font-size:17px;line-height:1.3}
+.g span{font-size:12.5px;color:var(--sub);line-height:1.45}
+.g .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px;margin-top:auto;padding-top:6px;font-size:12px;color:var(--sub)}
+.g .meta em{font-style:normal;color:var(--shu);font-weight:700}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--shu)}
+.g.mix{background:linear-gradient(135deg,var(--shu),var(--ai));border-color:transparent;color:#fff;box-shadow:0 3px 0 light-dark(#7a2f14,#000)}
+.g.mix span,.g.mix .meta{color:#ffffffcc}
+.g.mix .meta em{color:#fff}
+.g.mix .bar{background:#ffffff33}.g.mix .bar i{background:#fff}
+.note{font-size:13px;color:var(--sub);margin:18px 0 30px}
+</style>
+<main class="wrap">
+<section id="home">
+  <div class="home-top"><h2>ジャンルを選ぶ</h2><small id="total"></small></div>
+  <div class="grid" id="genres"></div>
+  <p class="note">問題と解説は、日穀製粉「そば辞典」、松屋製粉「そばを学ぶ」、Wikipedia「蕎麦」などをもとに作成しています。各問の解答後に出典を表示します。記録はこのブラウザにだけ保存されます。</p>
+</section>
+
+<style>
+#quiz{padding:16px 0 30px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--sub)}
+.qhead b{color:var(--ai);font-size:15px}
+.dots{display:flex;gap:4px;margin:10px 0 16px}
+.dots i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.ng{background:var(--ng)}.dots i.now{background:var(--shu)}
+.qtext{font-size:clamp(19px,4.6vw,23px);font-weight:700;line-height:1.5;margin:0 0 16px}
+.choices{display:grid;gap:10px}
+.c{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;min-height:56px;box-shadow:0 3px 0 var(--line);font-size:16px;line-height:1.45}
+.c:hover:not(:disabled){border-color:var(--shu)}
+.c .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ai2);color:var(--ai);display:grid;place-items:center;font-weight:900;font-size:14px}
+.c.ok{border-color:var(--ok);background:var(--okbg)}.c.ok .k{background:var(--ok);color:#fff}
+.c.ng{border-color:var(--ng);background:var(--ngbg)}.c.ng .k{background:var(--ng);color:#fff}
+.c:disabled{cursor:default}
+.exp{margin-top:16px;border-radius:14px;padding:14px 16px;background:var(--ai2);animation:up .25s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.exp h3{margin:0 0 4px;font-size:18px}
+.exp h3.ok{color:var(--ok)}.exp h3.ng{color:var(--ng)}
+.exp p{margin:0 0 8px}
+.exp .src{font-size:13px;color:var(--sub)}
+.exp .src a{color:var(--ai);word-break:break-all}
+:root[data-theme=dark] .exp .src a{color:#ffb27a}
+.actions{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;border:none;border-radius:999px;padding:12px 20px;min-height:48px;font-weight:700;font-size:16px;background:var(--shu);color:#fff;box-shadow:0 3px 0 light-dark(#a8520f,#000)}
+.btn.sub{background:transparent;color:var(--ai);border:2px solid var(--ai)}
+:root[data-theme=dark] .btn.sub{color:#ffcfa6;border-color:#b5532b}
+</style>
+<section id="quiz" hidden>
+  <div class="qhead"><b id="qgenre"></b><span id="qnum"></span></div>
+  <div class="dots" id="dots"></div>
+  <p class="qtext" id="qtext"></p>
+  <div class="choices" id="choices"></div>
+  <div id="expbox"></div>
+  <div class="actions"><button class="btn sub" id="quit">やめる</button><button class="btn" id="next" hidden>次の問題へ</button></div>
+</section>
+
+<style>
+#result{padding:20px 0 30px}
+.score{display:flex;align-items:center;gap:18px;padding:18px;border-radius:18px;background:linear-gradient(135deg,var(--shu),var(--ai));color:#fff}
+.score .big{font-size:64px;font-weight:900;line-height:1}
+.score .big small{font-size:22px}
+.score h2{margin:0;font-size:22px}
+.score p{margin:2px 0 0;font-size:14px;opacity:.85}
+.review{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.review li{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.review li b{display:block;font-size:15px;margin-bottom:2px}
+.review .mk{font-weight:900;margin-right:6px}
+.review .ok .mk{color:var(--ok)}.review .ng .mk{color:var(--ng)}
+.review .ans{color:var(--sub)}
+</style>
+<section id="result" hidden>
+  <div class="score"><div class="big" id="rscore"></div><div><h2 id="rtitle"></h2><p id="rsub"></p></div></div>
+  <ul class="review" id="review"></ul>
+  <div class="actions"><button class="btn sub" id="home-btn">ジャンル選択へ</button><button class="btn" id="again">もう一度</button></div>
+</section>
+</main>
+
+<script>
+{
+const DATA = {"genres": [{"id": "history", "name": "歴史", "desc": "縄文から江戸まで、そばの歩み"}, {"id": "plant", "name": "植物と栽培", "desc": "花・実・育つ場所の不思議"}, {"id": "flour", "name": "そば粉", "desc": "一番粉から挽きぐるみまで"}, {"id": "making", "name": "打ち方と製法", "desc": "つなぎ・へそ出し・三たて"}, {"id": "health", "name": "栄養と健康", "desc": "ルチンとそば湯の話"}, {"id": "menu", "name": "メニューと食べ方", "desc": "たぬき・せいろ・つゆ・表示"}, {"id": "local", "name": "ご当地そば", "desc": "器と殿様と名物の由来"}, {"id": "custom", "name": "行事と風習", "desc": "年越し・引っ越し・雛そば"}, {"id": "words", "name": "ことばと文学", "desc": "ことわざ・俳句・文豪"}, {"id": "world", "name": "世界のそば", "desc": "ガレットからカーシャまで"}], "q": [{"id": "history-01", "g": "history", "q": "麺状のそば「そば切り」が登場する文献として、確認できる最古のものは長野県の寺の記録とされます。それは何年？", "c": ["1574年（天正2年）", "722年（養老6年）", "1643年（寛永20年）", "1868年（明治元年）"], "e": "長野県大桑村の定勝寺に残る寄進の記録が、そば切りが確認できる最古の文献とされています。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "history-02", "g": "history", "q": "そばの栽培を勧める詔が『続日本紀』に記されたのは何時代？", "c": ["奈良時代", "平安時代", "鎌倉時代", "江戸時代"], "e": "養老6年（722年）の記事で、国内でそば栽培に触れた最初の記録とされています。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "history-03", "g": "history", "q": "そば切りの製法が載っている、寛永20年（1643年）刊行の料理書は？", "c": ["料理物語", "本朝食鑑", "蕎麦全書", "和名類聚抄"], "e": "『料理物語』にそば切りの作り方が記されています。『本朝食鑑』は1697年、『蕎麦全書』は1751年の書物です。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "history-04", "g": "history", "q": "平安時代の辞書『和名類聚抄』では、そばは何の一種として紹介されている？", "c": ["麦", "豆", "米", "芋"], "e": "当時は「曾波牟岐（そばむぎ）」などと呼ばれ、麦の一種として扱われていました。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "history-05", "g": "history", "q": "日本で、そばが見られるようになったのはいつ頃とされる？", "c": ["縄文時代", "奈良時代", "室町時代", "江戸時代"], "e": "伝来は縄文時代までさかのぼるとされ、各地の遺跡からそばの花粉が見つかっています。", "s": "日穀製粉 そば辞典 1.「そば切りのはじまり」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/001.php"}, {"id": "history-06", "g": "history", "q": "そば屋の屋号に「〜庵」が多いのは、江戸・浅草のある寺のそばが評判になったからとされます。その寺は？", "c": ["道光庵", "承天寺", "定勝寺", "法住寺"], "e": "称往院の道光庵で振る舞われたそばが評判になり、そば屋が「庵」を付けるようになったとされます。", "s": "日穀製粉 そば辞典 28.「ご当地そばのルーツをたどれば・・・」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/028.php"}, {"id": "history-07", "g": "history", "q": "江戸の屋台で、かけそば一辺倒で不衛生とされ、他の屋台と区別されたそば屋の呼び名は？", "c": ["夜鷹そば", "風鈴そば", "慳貪そば", "手打ちそば"], "e": "種物も出す衛生的な屋台は「夜鷹そば」と混同されないよう、風鈴を吊るして区別したとされます。", "s": "日穀製粉 そば辞典 34.「「親ばかちゃんりん、そば屋の風鈴」」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/034.php"}, {"id": "history-08", "g": "history", "q": "赤穂浪士の「討ち入りそば」。四十七士の一人、寺坂吉右衛門の記録ではどうだった？", "c": ["集合場所は同志の家3か所で、そばを食べたのは数人だけ", "四十七人全員がそば屋の2階に集まった", "全員でうどん屋「久兵衛」に集まった", "そばは討ち入りの後に食べた"], "e": "寺坂の記録では堀部邸などで宴会があり、時間を持て余した数人がそばをすすったとされます。", "s": "日穀製粉 そば辞典 30.「討ち入りそばの真相やいかに」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/030.php"}, {"id": "history-09", "g": "history", "q": "江戸で白米中心の食生活から流行し、ビタミンB1の多いそばが予防に役立つとされた病気は？", "c": ["脚気", "壊血病", "くる病", "夜盲症"], "e": "白米食による脚気の流行が、江戸でそばが広まった背景の一つとされています。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "history-10", "g": "history", "q": "天保の大飢饉の頃に保存されていた実を、約160年ぶりに発芽させたそばの呼び名は？", "c": ["天保そば", "寒晒しそば", "行者そば", "霧下そば"], "e": "長く保存されていたそばの実を発芽させて復活させたものが「天保そば」です。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "history-11", "g": "history", "q": "夏の暑い時期に「暑中寒晒蕎麦」を将軍家へ献上した記録がある藩は？", "c": ["高遠藩・高島藩（信州）", "加賀藩", "薩摩藩", "仙台藩"], "e": "冬の冷水と寒風にさらした「寒晒し」のそばを、信州の藩が献上したとされます。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "history-12", "g": "history", "q": "そば湯が文献に初めて登場するとされる、元禄10年（1697年）の書物は？", "c": ["本朝食鑑", "料理物語", "古今著聞集", "続日本紀"], "e": "『本朝食鑑』が初出とされ、のちの『蕎麦全書』（1751年）には整腸作用の記述もあります。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "plant-01", "g": "plant", "q": "そばは植物学的には何科の植物？", "c": ["タデ科", "イネ科", "マメ科", "アブラナ科"], "e": "そばはタデ科の一年草です。米や麦（イネ科）とは別の仲間なので、「擬似穀類」とも呼ばれます。", "s": "松屋製粉「そばを学ぶ」", "u": "https://www.matsuyaseifun.co.jp/soba/study/"}, {"id": "plant-02", "g": "plant", "q": "そばの種をまいてから収穫までの期間の目安は？", "c": ["約70〜90日", "約2週間", "約半年", "約1年"], "e": "短い期間で収穫できるため、飢饉に備える救荒作物として重宝されてきました。", "s": "日本植物学会 BSJ-Review 16A「ソバ研究の魅力」(2025)", "u": "https://bsj.or.jp/jpn/general/bsj-review/BSJ-Review_16A_49-66_.pdf"}, {"id": "plant-03", "g": "plant", "q": "そばの原産地として有力とされる地域は？", "c": ["中国南西部・雲南省の山岳地帯", "地中海沿岸", "南米アンデス", "北海道"], "e": "雲南省の山岳地帯から中国北部、ロシア、日本、ヨーロッパへ広まったとされます。", "s": "松屋製粉「そばを学ぶ」", "u": "https://www.matsuyaseifun.co.jp/soba/study/"}, {"id": "plant-04", "g": "plant", "q": "そばの花が実を結ぶための条件は？", "c": ["雌しべの長い花と短い花の間で受粉すること", "一つの花の中で自分の花粉を受けること", "受粉しなくても実ができる", "雄の株と雌の株が並んで育つこと"], "e": "そばの花には長柱花と短柱花の2型があり、同じ型同士では実を結びません。", "s": "日穀製粉 そば辞典 4.「そばの花の不思議」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/004.php"}, {"id": "plant-05", "g": "plant", "q": "虫が少なく雨の多い年、そばの実りはどうなりやすい？", "c": ["実を結ばずに散る花が多くなる", "実が大きく育つ", "花が咲かなくなる", "花の色が赤くなる"], "e": "受粉を虫などに頼るため、虫が少ないと結実が減ります。", "s": "日穀製粉 そば辞典 4.「そばの花の不思議」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/004.php"}, {"id": "plant-06", "g": "plant", "q": "そばの茎の色の特徴は？", "c": ["赤みを帯び、秋が近づくと赤が濃くなる", "真っ白", "鮮やかな青", "黄色で太い"], "e": "そばの赤い茎は昔の人に神秘的に映り、各地に伝説が生まれたとされます。", "s": "日穀製粉 そば辞典 36.「そばの民話・そばの赤すね」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/036.php"}, {"id": "plant-07", "g": "plant", "q": "そばの実（種子）の形は？", "c": ["三角形（鋭い3稜形）", "まん丸", "細長い楕円", "平たいハート形"], "e": "黒褐色で角が3つある三角すいのような形をしています。", "s": "Weblio 植物図鑑「そば」「あかばなそば」", "u": "https://www.weblio.jp/content/buckwheat"}, {"id": "plant-08", "g": "plant", "q": "信州大学で、ネパール原産のアカバナソバをもとに育種された赤い花のそばは？", "c": ["高嶺ルビー", "常陸秋そば", "霧下そば", "天保そば"], "e": "9〜10月頃にピンクから赤の花を咲かせ、伊那谷を中心に栽培が広がっています。", "s": "Weblio 植物図鑑「そば」「あかばなそば」", "u": "https://www.weblio.jp/content/buckwheat"}, {"id": "plant-09", "g": "plant", "q": "「霧下そば」の「霧下」とは何のこと？", "c": ["山裾の標高500〜700mほどの、朝霧の出やすい高原地帯", "新潟県にある地名", "霧の出る海沿いの町", "霧が晴れてから刈り取る方法"], "e": "霧下は地名ではなく、昼夜の気温差が大きく朝霧が出やすい地帯を指します。", "s": "日穀製粉 そば辞典 26.「霧下そばとはどんなそば？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/026.php"}, {"id": "plant-10", "g": "plant", "q": "霧下地帯の朝霧が、そばによいとされる理由は？", "c": ["霜に弱いそばを霜害から守る", "害虫を追い払う", "水やりが一切いらなくなる", "花の香りを強くする"], "e": "冷涼な気候に加え、朝霧が霜から守り、水はけのよい火山灰土も好条件とされます。", "s": "日穀製粉 そば辞典 26.「霧下そばとはどんなそば？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/026.php"}, {"id": "plant-11", "g": "plant", "q": "新そばがおいしく育つ条件として挙げられる、成熟期の昼夜の気温差は？", "c": ["10℃程度", "1℃程度", "30℃以上", "気温差はないほうがよい"], "e": "日中の気温が25℃程度と高すぎず、昼夜の寒暖差が10℃ほどある場所が適するとされます。", "s": "日穀製粉 そば辞典 6.「新そばはなぜうまい？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/006.php"}, {"id": "plant-12", "g": "plant", "q": "やせ地や酸性土壌にも強いそばが、苦手とする環境は？", "c": ["水はけの悪い過湿な土地", "やせた土地", "冷涼な高地", "乾燥した土地"], "e": "過湿に弱く、発芽や花数が落ちて減収します。そのため水はけを良くする工夫がされます。", "s": "日本植物学会 BSJ-Review 16A「ソバ研究の魅力」(2025)", "u": "https://bsj.or.jp/jpn/general/bsj-review/BSJ-Review_16A_49-66_.pdf"}, {"id": "plant-13", "g": "plant", "q": "日本のそば生産量が最も多い都道府県は？", "c": ["北海道", "長野県", "茨城県", "山形県"], "e": "幌加内町などが中心で、全国生産量の約4割近くを占めます。", "s": "松屋製粉「そばの産地」", "u": "https://www.matsuyaseifun.co.jp/soba/study/locality/"}, {"id": "plant-14", "g": "plant", "q": "茨城県の旧金砂郷町（現・常陸太田市）の在来種として知られるそばは？", "c": ["常陸秋そば", "高嶺ルビー", "祖谷そば", "韃靼そば"], "e": "茨城を代表する品種で、香りのよさで知られています。", "s": "松屋製粉「そばの産地」", "u": "https://www.matsuyaseifun.co.jp/soba/study/locality/"}, {"id": "plant-15", "g": "plant", "q": "そばの収穫どきの目安は、全体の種子の何割ほどが黒くなった頃？", "c": ["7〜8割", "1割", "3割", "すべて"], "e": "そばは実りながらも次々に花を咲かせるので、すべてが熟すのを待たずに刈り取ります。", "s": "日本植物学会 BSJ-Review 16A「ソバ研究の魅力」(2025)", "u": "https://bsj.or.jp/jpn/general/bsj-review/BSJ-Review_16A_49-66_.pdf"}, {"id": "plant-16", "g": "plant", "q": "そばの通常の新そば（秋新）が収穫される時期は？", "c": ["10月下旬〜12月初旬頃", "3〜4月頃", "6〜8月頃", "1〜2月頃"], "e": "夏（6〜8月頃）に収穫される「夏新」も新そばに含まれます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "flour-01", "g": "flour", "q": "そばの実の中心部から最初に取れる、白い粉の呼び名は？", "c": ["一番粉（更科粉）", "三番粉", "挽きぐるみ", "打ち粉"], "e": "上品な色合いで、「しゃきっ」とした食感が特徴です。", "s": "日穀製粉 そば辞典 15.「色の違うそばがあるのはなぜ？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/015.php"}, {"id": "flour-02", "g": "flour", "q": "同じ十割そばでも、白いものと黒いものがあるのはなぜ？", "c": ["実のどの部分を粉にしたかが違うから", "ゆで時間が違うから", "水の量が違うから", "つゆの色が移るから"], "e": "中心部は白く、外側ほど緑や黒が濃くなります。色は配合率だけでは決まりません。", "s": "日穀製粉 そば辞典 8.「黒いそば、白いそば」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/008.php"}, {"id": "flour-03", "g": "flour", "q": "実の全体を（場合によっては殻まで）挽き込んだ、黒っぽいそば粉の呼び名は？", "c": ["挽きぐるみ", "更科粉", "御膳粉", "はなこ"], "e": "色がかなり黒くなり、そばの風味を強く感じられる粉です。", "s": "日穀製粉 そば辞典 8.「黒いそば、白いそば」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/008.php"}, {"id": "flour-04", "g": "flour", "q": "外殻に近い部分から取れる「三番粉」の特徴は？", "c": ["色が濃く、香りと風味が強い", "真っ白で香りが控えめ", "いちばん粘りが強い", "甘みだけが強い"], "e": "タンパク質が多く、田舎そばや藪系のそばに使われるとされます。", "s": "松屋製粉「そば粉の種類」", "u": "https://www.matsuyaseifun.co.jp/soba/study/type/"}, {"id": "flour-05", "g": "flour", "q": "殻が付いたままのそばの実の呼び名は？", "c": ["玄ソバ", "丸抜き", "甘皮", "そば米"], "e": "「玄米」と同じように、殻付きの状態を「玄」と呼びます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "flour-06", "g": "flour", "q": "玄ソバから殻を取り除いたとき、割れずに形が残った実の呼び名は？", "c": ["丸抜き", "玄ソバ", "挽きぐるみ", "そばがき"], "e": "殻を「抜いて」も丸のまま残った実なので「丸抜き」と呼ばれます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "flour-07", "g": "flour", "q": "外殻の内側にある薄い皮で、ルチンが多く風味も最も強いとされる部分は？", "c": ["甘皮", "胚乳", "そば殻", "花びら"], "e": "タンパク質やルチンを多く含み、そば粉の香りに大きく影響します。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "flour-08", "g": "flour", "q": "石臼で挽いたそば粉がおいしいとされる理由は？", "c": ["少しずつゆっくり挽くので熱がかからず、風味が飛ばない", "粒の大きさが完全にそろう", "殻だけをきれいに取り除ける", "粉に水分が加わる"], "e": "そばは熱に弱いため、ゆっくり挽く石臼は風味を保ちやすいとされます。", "s": "日穀製粉 そば辞典 5.「石臼挽きの粉はなぜうまい？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/005.php"}, {"id": "flour-09", "g": "flour", "q": "金属のロールで挽く「ロール式」製粉の特徴は？", "c": ["粗さを調整でき、白い粉から黒い粉まで挽き分けられる", "必ず殻ごとの全粒粉になる", "手で回して少しずつ挽く", "熱を加えて香ばしくする"], "e": "粒度がそろうため、製麺のしやすさや品質の安定に役立つとされます。", "s": "松屋製粉「そば粉の種類」", "u": "https://www.matsuyaseifun.co.jp/soba/study/type/"}, {"id": "flour-10", "g": "flour", "q": "普通のそばを「甘そば」と呼ぶのに対し、韃靼そばの別名は？", "c": ["苦そば", "辛そば", "渋そば", "酸っぱそば"], "e": "韃靼そばは苦みが強いものが多く、ルチンを多く含むことで注目されています。", "s": "松屋製粉「そば粉の種類」", "u": "https://www.matsuyaseifun.co.jp/soba/study/type/"}, {"id": "flour-11", "g": "flour", "q": "「寒ざらしそば」は、どのように作った原料で打つ？", "c": ["厳寒期に実を冷水に浸し、寒風で乾かしたもの", "冬に収穫したばかりの実", "冷凍保存した粉", "雪の下で育てたそば"], "e": "アクが抜けて甘みが増すとされています。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "flour-12", "g": "flour", "q": "そばを延ばしたり切ったりするとき、くっつかないようにふる「打ち粉」の別名は？", "c": ["はなこ", "かえし", "へそ", "こま"], "e": "そば打粉は「はなこ」とも呼ばれます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "flour-13", "g": "flour", "q": "更科粉などに抹茶やゆず、けしなどを練り込んだそばの呼び名は？", "c": ["かわりそば", "田舎そば", "藪そば", "生粉打ち"], "e": "香りやのど越しを楽しむそばで、色鮮やかなものは「色物」とも呼ばれます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "making-01", "g": "making", "q": "そば粉だけで打つと、うどんよりまとまりにくい主な理由は？", "c": ["粘りを出すグルテンができないから", "粒が大きすぎるから", "油分が多いから", "塩を入れないから"], "e": "小麦粉のタンパク質は水でこねるとグルテンになりますが、そばにはそれがありません。", "s": "日穀製粉 そば辞典 2.「そば打ちはなぜ難しい？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/002.php"}, {"id": "making-02", "g": "making", "q": "つなぎを使わず、そば粉だけで打つことを何という？", "c": ["生粉打ち", "二八", "へそ出し", "水回し"], "e": "水溶性タンパク質の粘りを引き出す技法で、熟練が必要とされます。", "s": "日穀製粉 そば辞典 9.「つなぎのいろいろ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/009.php"}, {"id": "making-03", "g": "making", "q": "新潟県魚沼地方の一部で、そばのつなぎに使われる海藻は？", "c": ["フノリ（布海苔）", "ワカメ", "ヒジキ", "昆布"], "e": "小麦が貴重だった地域では、その土地ならではのつなぎが考え出されました。", "s": "日穀製粉 そば辞典 9.「つなぎのいろいろ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/009.php"}, {"id": "making-04", "g": "making", "q": "長野県飯山市や山ノ内町の周辺で、そばのつなぎに使われるものは？", "c": ["山ごぼうの葉", "卵", "よもぎ", "片栗粉"], "e": "こうしたつなぎは、今では独特の風味をもつご当地の名物になっています。", "s": "日穀製粉 そば辞典 9.「つなぎのいろいろ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/009.php"}, {"id": "making-05", "g": "making", "q": "「二八そば」の配合説でいう「二」と「八」は？", "c": ["小麦粉2割・そば粉8割", "そば粉2割・小麦粉8割", "水2割・そば粉8割", "山芋2割・そば粉8割"], "e": "配合の意味で使われるようになったのは、慶応年間以降という説が有力とされます。", "s": "日穀製粉 そば辞典 23.「二八そばの二と八は何のこと」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/023.php"}, {"id": "making-06", "g": "making", "q": "そば打ちの「へそ出し」とはどんな作業？", "c": ["菊もみで空気を抜き、シワの頂点に円錐形の出っ張りを作る", "生地の真ん中を指で押してくぼませる", "延ばした生地の角を切り落とす", "茹で上がったそばの水を切る"], "e": "空気を含まない、切れにくいなめらかな生地にするための作業です。", "s": "日穀製粉 そば辞典 25.「そば打ちのポイントは「へそ出し」」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/025.php"}, {"id": "making-07", "g": "making", "q": "手打ちそばの製麺の工程で、最初に行うのは？", "c": ["水回し", "延し", "切り", "茹で"], "e": "粉に水を回してから、木鉢でまとめ、延して、切る流れです。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "making-08", "g": "making", "q": "うまいそばの条件とされる「三たて」に含まれないものは？", "c": ["盛りたて", "挽きたて", "打ちたて", "茹でたて"], "e": "挽きたて・打ちたて・茹でたての3つを「三たて」と呼びます。", "s": "日穀製粉 そば辞典 16.「そばは三たてでいただくべし」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/016.php"}, {"id": "making-09", "g": "making", "q": "打ったそばを切った後、しばらく寝かせるとさらにおいしくなるといわれる理由は？", "c": ["水がなじんで、ゆでムラが減るから", "香りが強くなるから", "色が白くなるから", "麺が長くなるから"], "e": "三たての例外として紹介されている考え方です。", "s": "日穀製粉 そば辞典 16.「そばは三たてでいただくべし」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/016.php"}, {"id": "making-10", "g": "making", "q": "そばが「のびる」とは、どういう状態？", "c": ["麺が水分を吸い、表面と中心の水分の差がなくなること", "麺が長くなること", "麺が細くなること", "つゆが薄まること"], "e": "表面と中心の水分差がコシを生むので、差がなくなると食感が落ちます。", "s": "日穀製粉 そば辞典 14.「そばがのびるとは長くなること？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/014.php"}, {"id": "making-11", "g": "making", "q": "市販の冷蔵麺や乾麺に多いロール式製麺機の、一般的な加水率は？", "c": ["28〜35%程度", "5%程度", "60〜70%程度", "100%以上"], "e": "麺帯を一方向に高圧で延ばすため、手打ちよりコシが強めになります。", "s": "松屋製粉「そばの打ち方」", "u": "https://www.matsuyaseifun.co.jp/soba/make/"}, {"id": "making-12", "g": "making", "q": "押出し式製麺機の特徴として正しいのは？", "c": ["切る工程がなく、金型の交換で麺の形を変えられる", "包丁で一本ずつ切る", "水をほとんど使わない", "茹で時間が10分以上かかる"], "e": "多めの水を加えた生地を押し出して麺にし、茹で時間は20〜40秒と短いとされます。", "s": "松屋製粉「そばの打ち方」", "u": "https://www.matsuyaseifun.co.jp/soba/make/"}, {"id": "health-01", "g": "health", "q": "そばに含まれるポリフェノールの一種で、毛細血管を強くするとされる成分は？", "c": ["ルチン", "カフェイン", "カテキン", "リコピン"], "e": "動脈硬化など生活習慣病の予防に役立つといわれています。", "s": "松屋製粉「そばを学ぶ」", "u": "https://www.matsuyaseifun.co.jp/soba/study/"}, {"id": "health-02", "g": "health", "q": "穀類の中で、ルチンを含むとされるのはどれ？", "c": ["そば", "米", "小麦", "とうもろこし"], "e": "ルチンは穀類ではそばだけに含まれる成分とされています。", "s": "松屋製粉「そばと健康」", "u": "https://www.matsuyaseifun.co.jp/soba/study/health/"}, {"id": "health-03", "g": "health", "q": "ルチンの働きを高めるため、そばと一緒にとるとよいとされる栄養素は？", "c": ["ビタミンC", "ビタミンD", "脂質", "食塩"], "e": "ビタミンCの多い旬の野菜を薬味や副菜に取り入れることが勧められています。", "s": "日穀製粉 そば辞典 22.「自然の恵みを食卓に」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/022.php"}, {"id": "health-04", "g": "health", "q": "そばの薬味の大根おろしに含まれ、消化を助けるとされる成分は？", "c": ["ジアスターゼ", "ルチン", "グルテン", "カプサイシン"], "e": "ジアスターゼはでんぷんの消化を助ける酵素です。", "s": "日穀製粉 そば辞典 12.「そばの薬味といえばこれ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/012.php"}, {"id": "health-05", "g": "health", "q": "そばのたんぱく質の量は、米と比べて約何倍とされる？", "c": ["約2倍", "ほぼ同じ", "約半分", "約10倍"], "e": "そばはカルシウム・カリウム・鉄分も多く含むとされます。", "s": "松屋製粉「そばと健康」", "u": "https://www.matsuyaseifun.co.jp/soba/study/health/"}, {"id": "health-06", "g": "health", "q": "小麦粉に不足しがちで、そば粉に豊富に含まれる必須アミノ酸は？", "c": ["リシン", "グルタミン酸", "カフェイン", "アスパラギン酸"], "e": "そばのタンパク質はアミノ酸スコアが高く、小麦粉を混ぜるとリシンが不足しやすくなります。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "health-07", "g": "health", "q": "そばのGI値（食後の血糖値の上がりやすさ）は？", "c": ["低い", "とても高い", "砂糖と同じ", "ゼロ"], "e": "血糖値の上昇がゆるやかで、脂肪がつきにくいといわれます。", "s": "松屋製粉「そばと健康」", "u": "https://www.matsuyaseifun.co.jp/soba/study/health/"}, {"id": "health-08", "g": "health", "q": "そば湯を飲む習慣は、どこから江戸に広まったといわれる？", "c": ["信州", "京都", "大阪", "博多"], "e": "元禄の頃に信州の一部の習慣が江戸に広まったとされます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "health-09", "g": "health", "q": "そば湯を飲むようになった始まりとされる理由は？", "c": ["ゆで湯に溶け出した栄養をムダにしないため", "冷えた体を温める儀式として", "つゆを薄めるため", "お茶が高価だったため"], "e": "何度もそばをゆでるうちに、溶け出した栄養がゆで湯に濃縮されていきます。", "s": "日穀製粉 そば辞典 7.「そば湯を飲むのはなぜ？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/007.php"}, {"id": "health-10", "g": "health", "q": "食品衛生法で、そばは何に指定されている？", "c": ["表示が義務付けられたアレルギーの「特定原材料」", "機能性表示食品", "特別用途食品", "保健機能食品"], "e": "そばは重いアレルギー症状を起こすことがあるため、原材料表示が義務付けられています。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "health-11", "g": "health", "q": "そばに含まれるビタミンB群の一つで、肝臓に脂肪がたまるのを防ぐとされる成分は？", "c": ["コリン", "ルチン", "カリウム", "ジアスターゼ"], "e": "お酒のおともにそば、という組み合わせの理由として紹介されています。", "s": "日穀製粉 そば辞典 27.「酒とそばのいい関係」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/027.php"}, {"id": "health-12", "g": "health", "q": "にしんそばにねぎを添えると、そばに含まれる何の吸収が高まるとされる？", "c": ["ビタミンB1", "ビタミンC", "カルシウム", "食物繊維"], "e": "にしんの鉄分やビタミンB6・B12と合わせ、貧血予防向けの組み合わせとされます。", "s": "松屋製粉「そばと健康」", "u": "https://www.matsuyaseifun.co.jp/soba/study/health/"}, {"id": "health-13", "g": "health", "q": "そばの若芽を食べる「そばもやし」は、何に形が似ている？", "c": ["カイワレ大根", "豆もやし", "アスパラガス", "ブロッコリー"], "e": "「そばスプラウト」とも呼ばれ、ルチンやビタミン・ミネラルが豊富とされます。", "s": "日穀製粉 そば辞典 20.「名前はもやしなのに意外なパワーあり」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/020.php"}, {"id": "menu-01", "g": "menu", "q": "かけそばの「たぬき」の名の由来として有力な説は？", "c": ["天ぷらの具を抜いた「タネ抜き」の洒落", "狸が化けて食べに来た話", "揚げ玉が狸の毛の色に似ている", "考えた人の名前"], "e": "揚げ玉だけをのせた「タネもの抜き」にかけた洒落とする説が有力です。", "s": "日穀製粉 そば辞典 21.「ところ変われば中身も変わる」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/021.php"}, {"id": "menu-02", "g": "menu", "q": "大阪で「たぬき」と注文すると出てくるのは？", "c": ["油揚げ入りのそば", "揚げ玉入りのそば", "油揚げ入りのうどん", "とろろ入りのそば"], "e": "大阪では油揚げのうどんが「きつね」、油揚げのそばが「たぬき」です。", "s": "日穀製粉 そば辞典 21.「ところ変われば中身も変わる」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/021.php"}, {"id": "menu-03", "g": "menu", "q": "ざるそばの発祥とされる、江戸のそば屋は？", "c": ["深川の伊勢屋", "浅草の道光庵", "神田の藪", "上野の更科"], "e": "竹ざるにそばを盛って出したところ評判になったのが始まりとされています。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "menu-04", "g": "menu", "q": "そば屋の品書きにある「せいろ」の名前は何に由来する？", "c": ["江戸の初め、蒸籠で蒸したそばを出していたこと", "竹で編んだざるの名前", "そばを運ぶ木箱の名前", "産地の地名"], "e": "「盛り蒸籠」が詰まって「せいろ」になったという説があります。", "s": "日穀製粉 そば辞典 13.「ざる？せいろ？器の不思議」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/013.php"}, {"id": "menu-05", "g": "menu", "q": "現代のざるそばと、もりそばの違いとされる点は？", "c": ["刻み海苔がのっているかどうか", "麺の太さ", "温かいか冷たいか", "つゆの量"], "e": "冷たいそばに海苔を散らすようになったのは明治以降とされています。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "menu-06", "g": "menu", "q": "かけそばの始まりとされる説は？", "c": ["せっかちな江戸っ子が、つゆをそばにかけて食べた", "武士が戦場で考え出した", "寺の精進料理だった", "大阪の商人が広めた"], "e": "「ぶっかけそば」を略した呼び名ともいわれます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "menu-07", "g": "menu", "q": "そばつゆの基本材料に含まれないものは？", "c": ["酢", "醤油", "みりん", "だし"], "e": "基本は醤油・砂糖・みりん・だしで、地域によってクルミやゴマを加えることもあります。", "s": "日穀製粉 そば辞典 19.「そばつゆあれこれ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/019.php"}, {"id": "menu-08", "g": "menu", "q": "辛味大根をおろして絞った汁を、つゆにして食べるそばは？", "c": ["おしぼりそば", "水そば", "おろしそば", "すだちそば"], "e": "湧き水そのものをつゆにする「水そば」という食べ方もあります。", "s": "日穀製粉 そば辞典 19.「そばつゆあれこれ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/019.php"}, {"id": "menu-09", "g": "menu", "q": "ワサビが高価だった昔、そばの薬味として一般的だったのは？", "c": ["七味唐辛子", "山椒", "からし", "柚子こしょう"], "e": "そば屋のテーブルに七味唐辛子が置かれているのは、その名残ともいえます。", "s": "日穀製粉 そば辞典 12.「そばの薬味といえばこれ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/012.php"}, {"id": "menu-10", "g": "menu", "q": "身欠き鰊を甘辛く煮てのせる「にしんそば」が生まれたとされる都市は？", "c": ["京都", "札幌", "小樽", "金沢"], "e": "新鮮な魚が入りにくい京都で、保存のきく身欠き鰊が使われていました。", "s": "日穀製粉 そば辞典 24.「にしんそばは京育ち」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/024.php"}, {"id": "menu-11", "g": "menu", "q": "業界の公正競争規約で、生麺を「そば」と表示できるそば粉の割合は？", "c": ["30%以上", "10%以上", "50%以上", "80%以上"], "e": "そば粉が30%未満の生麺は「そば」と表示できません。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "menu-12", "g": "menu", "q": "「生蕎麦（きそば）」は、本来どんなそばを指した言葉？", "c": ["そば粉だけで打った上等なそば", "茹でていない生のそば", "冷たいつゆで食べるそば", "手で打ったそば全般"], "e": "今では十割そばや生粉打ちそばという表現も使われます。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "menu-13", "g": "menu", "q": "そばに天かすをのせたものを、信州など関東以北では何と呼ぶ？", "c": ["たぬき", "きつね", "月見", "おかめ"], "e": "甘く煮た油揚げをのせたものは「きつね」と呼ばれます。", "s": "日穀製粉 そば辞典 21.「ところ変われば中身も変わる」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/021.php"}, {"id": "local-01", "g": "local", "q": "兵庫県の出石皿そばは、小皿何枚に盛るのが基本？", "c": ["5枚", "3枚", "7枚", "10枚"], "e": "出石焼の白磁の小皿5枚に盛るのが特徴です。", "s": "日穀製粉 そば辞典 31.「ところ変われば器もちがう」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/031.php"}, {"id": "local-02", "g": "local", "q": "出石そばのルーツは、信州上田から国替えした藩主が職人を連れていったこととされます。その藩主の家は？", "c": ["仙石氏", "松平氏", "保科氏", "南部氏"], "e": "宝永3年（1706年）の国替えに伴って、そば職人が出石に移ったとされます。", "s": "日穀製粉 そば辞典 28.「ご当地そばのルーツをたどれば・・・」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/028.php"}, {"id": "local-03", "g": "local", "q": "島根県の出雲そばのもとを持ち込んだとされる、信州松本から松江へ移った藩主は？", "c": ["松平直政", "仙石政明", "保科正之", "南部利直"], "e": "国替えの際にそば職人を連れていったためといわれています。", "s": "日穀製粉 そば辞典 28.「ご当地そばのルーツをたどれば・・・」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/028.php"}, {"id": "local-04", "g": "local", "q": "出雲の「割子そば」に使われる器は？", "c": ["朱塗りの丸い三段重", "細長い木箱", "白磁の小皿", "竹を編んだセイロ"], "e": "重ねた丸い器に盛り、薬味とつゆをかけて食べます。", "s": "日穀製粉 そば辞典 31.「ところ変われば器もちがう」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/031.php"}, {"id": "local-05", "g": "local", "q": "新潟のへぎそばの「へぎ」とは何？", "c": ["そばを盛る細長い木箱", "つなぎに使う海藻", "そばを打つ板", "地名"], "e": "「へぎ」に、そばを波紋のように並べて盛るのが特徴です。", "s": "日穀製粉 そば辞典 31.「ところ変われば器もちがう」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/031.php"}, {"id": "local-06", "g": "local", "q": "わんこそばの始まりとされる地は？", "c": ["岩手県花巻", "長崎県対馬", "島根県出雲", "山形県村山"], "e": "南部家の殿様が花巻で椀に入ったそばを気に入り、おかわりしたのが始まりとされます。", "s": "日穀製粉 そば辞典 31.「ところ変われば器もちがう」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/031.php"}, {"id": "local-07", "g": "local", "q": "山口県の「瓦そば」は、瓦の上で何を焼く料理？", "c": ["茶そば", "十割そば", "そばがき", "ガレット"], "e": "熱した瓦の上で茶そばを焼く、変わり種のそばです。", "s": "日穀製粉 そば辞典 31.「ところ変われば器もちがう」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/031.php"}, {"id": "local-08", "g": "local", "q": "戸隠そばの「ぼっち盛り」とは？", "c": ["そばを少量ずつ束ねて盛る", "山のように高く盛る", "一本ずつ並べて盛る", "器を重ねて盛る"], "e": "五ぼっちが普通盛り、七ぼっちが大ざるに相当するとされます。", "s": "日穀製粉 そば辞典 38.「戸隠そばってどんなそば？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/038.php"}, {"id": "local-09", "g": "local", "q": "戸隠にそばをもたらしたとされるのは？", "c": ["戸隠山の修験者", "戦国大名", "江戸の商人", "遣唐使"], "e": "そばは五穀に含まれないため、「五穀断ち」をする修験者の栄養源になったとされます。", "s": "日穀製粉 そば辞典 38.「戸隠そばってどんなそば？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/038.php"}, {"id": "local-10", "g": "local", "q": "会津に伝わる「高遠そば」をもたらしたとされる人物は？", "c": ["保科正之", "松平直政", "仙石政明", "小林一茶"], "e": "信州高遠藩主だった保科正之の会津藩への移封をきっかけに伝わったとされます。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "local-11", "g": "local", "q": "山形県で知られる、木箱に盛るそばは？", "c": ["板そば", "皿そば", "割子そば", "瓦そば"], "e": "「板」は木箱のこと。山形は知名度以上にそばの名産地です。", "s": "日穀製粉 そば辞典 31.「ところ変われば器もちがう」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/031.php"}, {"id": "local-12", "g": "local", "q": "人口当たりのそば店の数が日本一とされる県は？", "c": ["栃木県", "長野県", "島根県", "岩手県"], "e": "日光など県北エリアでそばが栽培されています。", "s": "松屋製粉「そばの産地」", "u": "https://www.matsuyaseifun.co.jp/soba/study/locality/"}, {"id": "local-13", "g": "local", "q": "岐阜県の高山で、「そば」と言うと多くの場合は何を指す？", "c": ["ラーメン（中華そば）", "日本そば", "焼きそば", "沖縄そば"], "e": "高山では日本のそばを「日本そば」と呼び分けることが多いとされます。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "local-14", "g": "local", "q": "長崎県・対馬のそばに使われる「セイロ」の特徴は？", "c": ["小指ほどの太さの竹を割らずに編んである", "朱塗りの漆器", "白磁の皿", "杉の細長い木箱"], "e": "大胆な作りの竹のセイロが、土地のそばを支えています。", "s": "日穀製粉 そば辞典 31.「ところ変われば器もちがう」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/031.php"}, {"id": "custom-01", "g": "custom", "q": "引っ越しの挨拶にそばを配る風習が生まれたのはいつ、どこ？", "c": ["江戸時代中期の江戸（関東）", "平安時代の京都", "明治時代の大阪", "室町時代の博多"], "e": "江戸の町人文化とともに始まり、もともと関西にはなかった風習とされます。", "s": "日穀製粉 そば辞典 10.「引っ越しそばの由来」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/010.php"}, {"id": "custom-02", "g": "custom", "q": "引っ越しそばが広まる前、引っ越しの挨拶に配っていたものは？", "c": ["小豆の粥や餅", "赤飯とお酒", "手ぬぐい", "お米"], "e": "粥や餅は丁寧すぎるうえ、より安く済ませたいことからそばが選ばれたとされます。", "s": "日穀製粉 そば辞典 10.「引っ越しそばの由来」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/010.php"}, {"id": "custom-03", "g": "custom", "q": "引っ越しそばを配った相手として紹介されているのは？", "c": ["向こう三軒両隣と大家さん", "町内の全世帯", "名主と奉行所", "親戚一同"], "e": "「おそばに末長く」という語呂合わせは、後からつけられた意味合いとされます。", "s": "日穀製粉 そば辞典 10.「引っ越しそばの由来」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/010.php"}, {"id": "custom-04", "g": "custom", "q": "年越しそばの由来の説の一つ。金細工師がそば粉を練ったものを使ったのは何のため？", "c": ["飛び散った金粉を集めるため", "金を磨くため", "金箔を貼るため", "型をとるため"], "e": "そこから、そばは金を集める縁起物になったという説です。", "s": "日穀製粉 そば辞典 18.「そばがなくては年越せぬ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/018.php"}, {"id": "custom-05", "g": "custom", "q": "年越しそばの由来の説で、そばが「切れやすい」ことにかけた願いは？", "c": ["一年の苦労や借金を断ち切る", "家族の縁が切れないように", "悪い夢を見ないように", "早く春が来るように"], "e": "細く長いことから延命長寿を願う説、博多・承天寺の逸話の説などもあります。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "custom-06", "g": "custom", "q": "ひな祭りに、あられや菱餅と並べて供えるそばの呼び名は？", "c": ["雛そば（節句そば）", "花そば", "祝いそば", "桃そば"], "e": "お雛様の彩りにあわせた三色そばが使われるようにもなりました。", "s": "日穀製粉 そば辞典 32.「ひなまつりにもそばが登場」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/032.php"}, {"id": "custom-07", "g": "custom", "q": "信州では、ひな祭りを何月に行うことが多い？", "c": ["4月（ひと月遅れ）", "3月", "2月", "5月"], "e": "ひと月遅れの4月に行うことが多いとされています。", "s": "日穀製粉 そば辞典 32.「ひなまつりにもそばが登場」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/032.php"}, {"id": "custom-08", "g": "custom", "q": "山里で、秋の新そばを祝う「そば振る舞い」に欠かせなかったものは？", "c": ["酒", "餅", "赤飯", "甘酒"], "e": "そばの成分は、お酒による体への負担を和らげる手助けになるとされます。", "s": "日穀製粉 そば辞典 27.「酒とそばのいい関係」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/027.php"}, {"id": "custom-09", "g": "custom", "q": "新そばの時期には「三たて」に一つ加えて「四たて」を楽しめるといわれます。加わる一つは？", "c": ["穫りたて", "盛りたて", "注ぎたて", "炊きたて"], "e": "挽きたて・打ちたて・茹でたてに「穫りたて」が加わります。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "custom-10", "g": "custom", "q": "引っ越しそばの「細く長い」形に込められたとされる願いは？", "c": ["細く長いお付き合い", "商売繁盛", "無病息災", "子孫繁栄"], "e": "ただし実際には、安くて喜ばれることが第一だったようだとされます。", "s": "日穀製粉 そば辞典 10.「引っ越しそばの由来」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/010.php"}, {"id": "words-01", "g": "words", "q": "「親ばかちゃんりん」に続く言葉は？", "c": ["そば屋の風鈴", "うどん屋の釜", "すし屋の湯呑み", "天ぷら屋の油"], "e": "季節外れでも鳴る屋台の風鈴を、親ばかの的外れな様子に重ねた言葉です。", "s": "日穀製粉 そば辞典 34.「「親ばかちゃんりん、そば屋の風鈴」」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/034.php"}, {"id": "words-02", "g": "words", "q": "「二八そば」の値段説では、そば一杯の値段はいくらだった？", "c": ["16文", "28文", "8文", "100文"], "e": "九九の二八（にはち）十六から、16文のそばを指したという説です。", "s": "日穀製粉 そば辞典 23.「二八そばの二と八は何のこと」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/023.php"}, {"id": "words-03", "g": "words", "q": "「蕎麦で首くくる」とは、どんな意味のことわざ？", "c": ["できるはずがないこと", "とても運がよいこと", "我慢強いこと", "食べすぎること"], "e": "切れやすいそばで首をくくることはできない、というたとえです。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "words-04", "g": "words", "q": "「蕎麦の花が咲けば〇〇が下がり始める」。〇〇に入る魚は？", "c": ["鮎", "鮭", "鰊", "鰻"], "e": "そばの花が咲く晩夏は、鮎が川を下り始める「落ち鮎」の季節と重なります。", "s": "日穀製粉 そば辞典 33.「花にまつわるエトセトラ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/033.php"}, {"id": "words-05", "g": "words", "q": "「信濃では月と仏とおらが蕎麦」の句について、正しいのは？", "c": ["一茶の作とされるが確証はなく、後世に宣伝用に作られたものとされる", "松尾芭蕉の代表句", "善光寺の和尚が詠んだ句", "明治政府の標語"], "e": "一茶の別の句をまねて、後の人が信州そばの宣伝用に作ったものとされます。", "s": "日穀製粉 そば辞典 29.「一茶の句はキャッチコピーだった？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/029.php"}, {"id": "words-06", "g": "words", "q": "「蕎麦はまだ花でもてなす山路かな」の作者は？", "c": ["松尾芭蕉", "小林一茶", "与謝蕪村", "正岡子規"], "e": "新そばの前、花で旅人をもてなす山里の様子を詠んだ句です。", "s": "日穀製粉 そば辞典 37.「俳句で楽しむそばの花」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/037.php"}, {"id": "words-07", "g": "words", "q": "「蕎麦の花 江戸のやつらが なに知って」と詠んだ、信濃出身の俳人は？", "c": ["小林一茶", "松尾芭蕉", "与謝蕪村", "種田山頭火"], "e": "そば処の出身らしい、一茶独特のそば観がうかがえる句です。", "s": "日穀製粉 そば辞典 37.「俳句で楽しむそばの花」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/037.php"}, {"id": "words-08", "g": "words", "q": "「鬼すだく戸隠のふもとそばの花」の作者とされるのは？", "c": ["与謝蕪村", "松尾芭蕉", "小林一茶", "高浜虚子"], "e": "戸隠の鬼女・紅葉の伝説を思わせる句とされます。", "s": "日穀製粉 そば辞典 38.「戸隠そばってどんなそば？」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/038.php"}, {"id": "words-09", "g": "words", "q": "夏目漱石『坊っちゃん』で、主人公が何杯も食べたそばは？", "c": ["天ぷらそば", "ざるそば", "にしんそば", "月見そば"], "e": "漱石は『吾輩は猫である』でも、迷亭にそばの講釈をさせています。", "s": "日穀製粉 そば辞典 39.「文豪はそばがお好き」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/039.php"}, {"id": "words-10", "g": "words", "q": "落語「時そば」は、上方（関西）では何という演目で演じられる？", "c": ["時うどん", "時きしめん", "時ラーメン", "時すし"], "e": "うどん好きの上方らしく、題材がうどんに変わります。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "words-11", "g": "words", "q": "江戸では、そばを食べることを何と言った？", "c": ["手繰る（たぐる）", "すする", "かっこむ", "ほおばる"], "e": "そばを箸で手繰り寄せるように食べる様子からの言い方です。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "words-12", "g": "words", "q": "俳句の季語として、「蕎麦湯」はどの季節？", "c": ["冬", "春", "夏", "秋"], "e": "温かい蕎麦湯は冬の季語として扱われます。", "s": "Wikipedia「蕎麦」", "u": "https://ja.wikipedia.org/wiki/%E8%95%8E%E9%BA%A6"}, {"id": "words-13", "g": "words", "q": "親鸞にまつわる「蕎麦喰木像」が残るとされる京都の寺は？", "c": ["法住寺", "承天寺", "定勝寺", "道光庵"], "e": "修行時代の親鸞が彫った身代わりの木像の口に、そばのねぎが残っていたという伝説です。", "s": "日穀製粉 そば辞典 35.「親鸞上人とそば」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/035.php"}, {"id": "words-14", "g": "words", "q": "宮崎に伝わる民話「そばの赤すね」で、そばと姉妹だったのは？", "c": ["むぎ", "こめ", "あわ", "まめ"], "e": "老婆を背負って冷たい川を渡ったそばの足が赤くなり、茎が赤い由来になったという話です。", "s": "日穀製粉 そば辞典 36.「そばの民話・そばの赤すね」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/036.php"}, {"id": "words-15", "g": "words", "q": "池波正太郎が「おれの足音」で、そば好きの人物として描いたのは？", "c": ["大石内蔵助", "徳川家康", "坂本龍馬", "織田信長"], "e": "池波正太郎自身も、酒が飲みたくなるとまずそば屋へ行ったとされます。", "s": "日穀製粉 そば辞典 39.「文豪はそばがお好き」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/039.php"}, {"id": "world-01", "g": "world", "q": "フランス・ブルターニュ地方の、そば粉で作るクレープのような料理は？", "c": ["ガレット", "キッシュ", "クロック・ムッシュ", "ラタトゥイユ"], "e": "ハムやチーズを包んで食べるのが定番です。", "s": "日穀製粉 そば辞典 3.「世界のそば事情」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/003.php"}, {"id": "world-02", "g": "world", "q": "「ガレット」という言葉のもともとの意味は？", "c": ["円く薄いもの", "黒い小麦", "そばの花", "焼き菓子の王様"], "e": "一般にはそば粉を使ったものをガレットと呼んでいます。", "s": "松屋製粉「そば用語集」", "u": "https://www.matsuyaseifun.co.jp/soba/study/glossary/"}, {"id": "world-03", "g": "world", "q": "ロシアの伝統的な家庭料理で、そばの実で作るお粥は？", "c": ["カーシャ", "ボルシチ", "ピロシキ", "ペリメニ"], "e": "ロシアではカーシャに卵をのせて食べることもあります。", "s": "日穀製粉 そば辞典 3.「世界のそば事情」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/003.php"}, {"id": "world-04", "g": "world", "q": "イタリア・ロンバルディア地方の、そば粉のパスタは？", "c": ["ピッツォッケリ", "ペンネ", "ニョッキ", "リングイネ"], "e": "チーズ、にんにく、キャベツなどと合わせて食べます。", "s": "松屋製粉「そばの産地」", "u": "https://www.matsuyaseifun.co.jp/soba/study/locality/"}, {"id": "world-05", "g": "world", "q": "ネパールでのそばの食べ方として紹介されているのは？", "c": ["そばがきにカレーをかける", "そば粉でナンを焼く", "そばの実を甘く煮る", "そば茶だけを飲む"], "e": "国ごとに食べ方は違っても、安価で庶民的な食べ物という点は共通しています。", "s": "日穀製粉 そば辞典 3.「世界のそば事情」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/003.php"}, {"id": "world-06", "g": "world", "q": "韓国料理で、そば粉が使われている麺料理は？", "c": ["冷麺", "チャプチェ", "ククス（そうめん）", "ジャージャー麺"], "e": "コシのある食感が特徴です。", "s": "日穀製粉 そば辞典 3.「世界のそば事情」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/003.php"}, {"id": "world-07", "g": "world", "q": "中国・内モンゴルの家庭の定番で、太いそば麺に具入りスープをかける料理は？", "c": ["ヘイロ", "ビャンビャン麺", "担々麺", "刀削麺"], "e": "内モンゴル自治区はそばの産地としても知られます。", "s": "日穀製粉 そば辞典 3.「世界のそば事情」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/003.php"}, {"id": "world-08", "g": "world", "q": "ロシアで最大のそば産地とされ、全体の約半分を生産する地域は？", "c": ["アルタイ地方", "モスクワ州", "カムチャツカ半島", "クリミア半島"], "e": "寒冷な気候が高品質なそばにつながっているとされます。", "s": "松屋製粉「そばの産地」", "u": "https://www.matsuyaseifun.co.jp/soba/study/locality/"}, {"id": "world-09", "g": "world", "q": "日本がそばを輸入している主な国に含まれるのは？", "c": ["ブラジル", "エジプト", "インドネシア", "サウジアラビア"], "e": "主な輸入先はロシア、中国、モンゴル、アメリカ、ブラジルで、ブラジルはパラナ州が主産地です。", "s": "松屋製粉「そばの産地」", "u": "https://www.matsuyaseifun.co.jp/soba/study/locality/"}, {"id": "world-10", "g": "world", "q": "フランスで名高い「ブルターニュ蜜」は、何の花の蜂蜜の一種？", "c": ["そば", "ラベンダー", "アカシア", "オレンジ"], "e": "そばの花は蜜が多く、「蕎麦の花は蜂の酒」とも言われます。", "s": "日穀製粉 そば辞典 33.「花にまつわるエトセトラ」", "u": "https://www.nikkoku.co.jp/entertainment/sobajiten/033.php"}, {"id": "world-11", "g": "world", "q": "世界のそば生産について正しいのは？", "c": ["アジアより、ロシア・ヨーロッパ・アメリカなどで多く生産されている", "ほとんどが日本で生産されている", "熱帯の国でしか育たない", "アフリカが最大の産地"], "e": "日本では救荒作物として扱われてきましたが、世界的な作物でもあります。", "s": "日本植物学会 BSJ-Review 16A「ソバ研究の魅力」(2025)", "u": "https://bsj.or.jp/jpn/general/bsj-review/BSJ-Review_16A_49-66_.pdf"}]};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'soba-quiz-v1';
+let store = { best: {}, seen: {} };
+try { store = Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const byGenre = g => g === 'mix' ? DATA.q : DATA.q.filter(q => q.g === g);
+const gName = g => g === 'mix' ? '全ジャンルミックス' : DATA.genres.find(x => x.id === g).name;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function show(id) {
+  for (const s of ['home', 'quiz', 'result']) $('#' + s).hidden = s !== id;
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  $('#total').textContent = `全${DATA.q.length}問収録`;
+  const seenAll = Object.keys(store.seen).length;
+  const card = (id, name, desc, n, mix) => {
+    const qs = byGenre(id);
+    const seen = qs.filter(q => store.seen[q.id]).length;
+    const best = store.best[id];
+    return `<button class="g${mix ? ' mix' : ''}" data-g="${id}"><b>${esc(name)}</b><span>${esc(desc)}</span>
+      <div class="meta"><span>${n}問</span><span>${best != null ? `ベスト <em>${best}/10</em>` : '未挑戦'}</span></div>
+      <div class="bar" title="出題済み ${seen}/${n}"><i style="width:${Math.round(seen / n * 100)}%"></i></div></button>`;
+  };
+  $('#genres').innerHTML = card('mix', '全ジャンルミックス', `全ジャンルから10問。出題済み ${seenAll}/${DATA.q.length}`, DATA.q.length, true) +
+    DATA.genres.map(g => card(g.id, g.name, g.desc, byGenre(g.id).length)).join('');
+}
+
+let run = null;
+function start(g) {
+  const pool = byGenre(g);
+  // まだ出ていない問題を優先して10問
+  const fresh = shuffle(pool.filter(q => !store.seen[q.id]));
+  const old = shuffle(pool.filter(q => store.seen[q.id]));
+  const qs = fresh.concat(old).slice(0, 10).map(q => ({ q, order: shuffle([0, 1, 2, 3]) }));
+  run = { g, qs, i: 0, res: [] };
+  show('quiz');
+  renderQ();
+}
+
+function renderQ() {
+  const { q, order } = run.qs[run.i];
+  $('#qgenre').textContent = gName(run.g === 'mix' ? q.g : run.g);
+  $('#qnum').textContent = `${run.i + 1} / ${run.qs.length}`;
+  $('#dots').innerHTML = run.qs.map((_, k) => `<i class="${k < run.res.length ? (run.res[k] ? 'ok' : 'ng') : k === run.i ? 'now' : ''}"></i>`).join('');
+  $('#qtext').textContent = q.q;
+  $('#choices').innerHTML = order.map((ci, k) => `<button class="c" data-ci="${ci}"><span class="k">${'ABCD'[k]}</span><span>${esc(q.c[ci])}</span></button>`).join('');
+  $('#expbox').innerHTML = '';
+  $('#next').hidden = true;
+}
+
+function answer(btn) {
+  if (!run || run.res.length > run.i) return;
+  const { q } = run.qs[run.i];
+  const ci = +btn.dataset.ci, ok = ci === 0;
+  run.res.push(ok);
+  store.seen[q.id] = 1; save();
+  for (const b of document.querySelectorAll('.c')) {
+    b.disabled = true;
+    if (+b.dataset.ci === 0) b.classList.add('ok');
+    else if (b === btn) b.classList.add('ng');
+  }
+  $('#expbox').innerHTML = `<div class="exp"><h3 class="${ok ? 'ok' : 'ng'}">${ok ? '正解！' : '残念…'}　答え：${esc(q.c[0])}</h3>
+    <p>${esc(q.e)}</p><div class="src">出典：<a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(q.s)}</a></div></div>`;
+  $('#dots').children[run.i].className = ok ? 'ok' : 'ng';
+  const nx = $('#next');
+  nx.textContent = run.i === run.qs.length - 1 ? '結果を見る' : '次の問題へ';
+  nx.hidden = false; nx.focus({ preventScroll: true });
+  $('#expbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function next() {
+  if (run.i < run.qs.length - 1) { run.i++; renderQ(); window.scrollTo(0, 0); return; }
+  finish();
+}
+
+function finish() {
+  const n = run.res.filter(Boolean).length, total = run.qs.length;
+  const prev = store.best[run.g];
+  const isBest = prev == null || n > prev;
+  if (isBest) store.best[run.g] = n;
+  save();
+  const title = n === total ? 'そば博士！全問正解' : n >= 8 ? 'そば通の腕前' : n >= 5 ? 'なかなかのそば好き' : n >= 3 ? 'そば修行中' : 'これから楽しみ';
+  $('#rscore').innerHTML = `${n}<small>/${total}</small>`;
+  $('#rtitle').textContent = title;
+  $('#rsub').textContent = `${gName(run.g)}${isBest && prev != null ? '・ベスト更新！' : isBest ? '' : `・ベスト ${prev}/10`}`;
+  $('#review').innerHTML = run.qs.map(({ q }, k) => `<li class="${run.res[k] ? 'ok' : 'ng'}"><b><span class="mk">${run.res[k] ? '○' : '×'}</span>${esc(q.q)}</b><span class="ans">答え：${esc(q.c[0])}</span></li>`).join('');
+  show('result');
+}
+
+$('#genres').addEventListener('click', e => { const b = e.target.closest('.g'); if (b) start(b.dataset.g); });
+$('#choices').addEventListener('click', e => { const b = e.target.closest('.c'); if (b) answer(b); });
+$('#next').addEventListener('click', next);
+$('#quit').addEventListener('click', () => { renderHome(); show('home'); });
+$('#home-btn').addEventListener('click', () => { renderHome(); show('home'); });
+$('#again').addEventListener('click', () => start(run.g));
+document.addEventListener('keydown', e => {
+  if ($('#quiz').hidden) return;
+  const k = '1234'.indexOf(e.key);
+  if (k >= 0 && run.res.length === run.i) { const b = document.querySelectorAll('.c')[k]; if (b) answer(b); }
+  else if (e.key === 'Enter' && !$('#next').hidden && document.activeElement !== $('#next')) next();
+});
+renderHome();
+}
+</script>
+</body>
+</html>
